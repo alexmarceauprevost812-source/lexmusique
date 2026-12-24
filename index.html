@@ -85,6 +85,7 @@ dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 12px}
 dialog .it{display:block;width:100%;text-align:left;padding:12px;border-radius:8px}
 dialog .it:hover{background:var(--card2)}
+#maj{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--card2);border:1px solid var(--or);border-radius:14px;padding:10px 12px 10px 18px;z-index:40;white-space:nowrap}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar) + 76px);background:var(--txt);color:#1b0c00;padding:10px 18px;border-radius:10px;z-index:50;max-width:90vw}
 @media(max-width:760px){
  #nav{top:auto;bottom:0;right:0;width:auto;height:calc(var(--nav) + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);display:flex;border:0;border-top:1px solid var(--line);background:var(--card);z-index:21}
@@ -130,12 +131,14 @@ dialog .it:hover{background:var(--card2)}
   </div>
  </div>
 </section>
+<div id="maj" role="status" hidden><span>Nouvelle version prête</span><button class="btn" data-a="update">Mettre à jour</button></div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 <audio id="au" preload="auto"></audio>
 
 <script>
 "use strict";
+const VERSION="1.1";
 const $=s=>document.querySelector(s), API="https://api.audius.co/v1", APP="app_name=LexMusique";
 const P={home:"M12 3 3 10.5V21h6v-6h6v6h6V10.5z",search:"M10 3a7 7 0 1 0 4.2 12.6l5.1 5.1 1.4-1.4-5.1-5.1A7 7 0 0 0 10 3m0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10",lib:"M4 5h11v2H4zm0 5h11v2H4zm0 5h7v2H4zm14-9h4v2h-2v9a3 3 0 1 1-2-2.8z",gear:"M4 7h9.2a3 3 0 0 0 5.6 0H20V5h-1.200a3 3 0 0 0-5.600 0H4zm0 12h1.200a3 3 0 0 0 5.600 0H20v-2h-9.200a3 3 0 0 0-5.600 0H4zm0-6h16v-2H4z",play:"M7 4v16l13-8z",pause:"M6 4h4v16H6zm8 0h4v16h-4z",next:"M5 5v14l10-7zm11 0h3v14h-3z",prev:"M19 5v14L9 12zM5 5h3v14H5z",down:"m5 8 7 7 7-7 1.500 1.500L12 18 3.500 9.500z",queue:"M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm13-3 6 4-6 4z",shuffle:"M16 4h5v5l-2-2-4.500 4.500-1.500-1.500L17.500 5.500zM3 6h3.500l12 12 2.500-2v5h-5l2-1.500L5.500 8H3zm0 10h2.500l4-4L11 13.500 6.500 18H3z",repeat:"M7 6h10V3l5 4-5 4V8H8v4H6V7zm10 12H7v3l-5-4 5-4v3h9v-4h2v5z",heart:"M12 21 4 13a5.200 5.200 0 0 1 8-6.600A5.200 5.200 0 0 1 20 13z",heart0:"M12 21 4 13a5.200 5.200 0 0 1 8-6.600A5.200 5.200 0 0 1 20 13zm0-2.800 6.600-6.600a3.200 3.200 0 0 0-5.100-3.800L12 9.500l-1.500-1.700a3.200 3.200 0 0 0-5.100 3.800z",more:"M12 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4"};
 const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -203,7 +206,8 @@ async function render(){
   }else m.innerHTML=`<h1>Bibliothèque</h1><div class="bar"><button class="btn" data-a="newList">Nouvelle playlist</button><button class="btn g" data-a="pick">Ajouter des MP3</button></div>${[["likes","Mes favoris",likes],["files","Mes fichiers MP3",files],...lists.map(l=>[l.id,l.name,l.tracks])].map(([id,n,l])=>`<div class="row"><button class="go" data-a="list" data-id="${esc(id)}">${img(l.find(t=>t.art)||{})}<div><b>${esc(n)}</b><span>${l.length} chanson${l.length>1?"s":""}</span></div></button></div>`).join("")}`
  }else{
   m.innerHTML=`<h1>Réglages</h1><div class="box"><h2 style="margin-top:0">Recherche YouTube</h2><p>Sans clé, tu peux coller un lien YouTube dans la recherche. Pour chercher par nom, il te faut une clé gratuite de Google.</p><ol><li>Va sur <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud, YouTube Data API v3</a>.</li><li>Crée un projet et appuie sur Activer.</li><li>Dans Identifiants, crée une clé API.</li><li>Limite la clé à YouTube Data API v3 et à l'adresse de ton app.</li></ol><form id="kf"><input id="k" type="password" autocomplete="off" aria-label="Clé YouTube" placeholder="Ta clé YouTube" value="${esc(ytKey)}"><div class="bar" style="margin:12px 0 0"><button class="btn">Enregistrer</button></div></form><p style="margin:12px 0 0">La clé reste sur cet appareil. Ne la mets pas dans GitHub.</p></div>
-  <div class="box"><h2 style="margin-top:0">Sauvegarde</h2><p>Tes favoris et tes playlists restent sur cet appareil. Exporte-les pour les amener sur un autre. Les MP3 ne sont pas inclus.</p><div class="bar" style="margin:0"><button class="btn g" data-a="exp">Exporter</button><button class="btn g" data-a="imp">Importer</button></div></div>`
+  <div class="box"><h2 style="margin-top:0">Sauvegarde</h2><p>Tes favoris et tes playlists restent sur cet appareil. Exporte-les pour les amener sur un autre. Les MP3 ne sont pas inclus.</p><div class="bar" style="margin:0"><button class="btn g" data-a="exp">Exporter</button><button class="btn g" data-a="imp">Importer</button></div></div>
+  <div class="box"><h2 style="margin-top:0">Mises à jour</h2><p>Tu as la version ${VERSION}. Tes playlists, tes favoris et tes MP3 restent là après une mise à jour.</p><div class="bar" style="margin:0"><button class="btn g" data-a="check">Vérifier les mises à jour</button></div></div>`
  }
  mark()
 }
@@ -294,6 +298,12 @@ const A={
  exp:()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({likes,lists},null,1)],{type:"application/json"}));a.download="lexmusique-sauvegarde.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},
  imp:()=>pick(".json",false,async f=>{try{const j=JSON.parse(await f[0].text());for(const t of j.likes.filter(okT))if(!liked(t))likes.push(t);for(const l of j.lists)if(!lists.some(x=>x.id===l.id))lists.push({id:String(l.id),name:String(l.name),tracks:l.tracks.filter(okT)});save("likes",likes);save("lists",lists);toast("Sauvegarde importée")}catch{toast("Ce fichier n'est pas une sauvegarde LexMusique")}})
 };
+async function checkMaj(say){
+ try{const x=await fetch("version.json",{cache:"no-store"});if(!x.ok)throw 0;const n=(await x.json()).version,new_=n!==VERSION;$("#maj").hidden=!new_;if(say&&!new_)toast("Tu as déjà la dernière version")}
+ catch{if(say)toast("Impossible de vérifier. Regarde ta connexion.")}
+}
+A.check=()=>checkMaj(true);A.update=()=>location.reload();
+if(location.protocol!=="file:"){checkMaj();setInterval(checkMaj,18e5)}
 const hideFull=()=>{$("#full").hidden=true;place()};
 addEventListener("popstate",hideFull);
 $("#open").onclick=()=>{$("#full").hidden=false;history.pushState({full:1},"");place()};

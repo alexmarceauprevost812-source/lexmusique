@@ -13,3 +13,7 @@ Settings > Pages > Deploy from a branch > `main` > `/ (root)` > Save.
 Sur Android, ouvre l'adresse dans Chrome, puis menu > Ajouter à l'écran d'accueil.
 
 Ne mets jamais ta clé YouTube dans ce dépôt.
+
+## Publier une mise à jour
+
+Change le numéro dans `version.json` et `VERSION` dans `index.html` (le même aux deux places), puis envoie sur `main`. L'app affiche l'avis toute seule.
