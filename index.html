@@ -20,7 +20,9 @@ button{background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 svg{width:24px;height:24px;fill:currentColor;display:block}
 #nav{position:fixed;left:0;top:0;bottom:var(--bar);width:220px;padding:20px 12px;border-right:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;padding:0 12px 22px}
+#nav .logo{gap:10px;font-weight:700;font-size:19px;color:var(--txt);padding:8px 12px;margin-bottom:14px}
+#nav .logo:hover{background:var(--card)}
+.logo i{font-style:normal}
 .logo img{width:32px;height:32px;border-radius:8px}
 #nav button{display:flex;align-items:center;gap:16px;width:100%;padding:12px;border-radius:10px;color:var(--dim);font-weight:500}
 #nav button.on{background:var(--card2);color:var(--or)}
@@ -110,9 +112,20 @@ dialog .it{display:block;width:100%;text-align:left;padding:12px;border-radius:8
 dialog .it:hover{background:var(--card2)}
 #maj{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--card2);border:1px solid var(--or);border-radius:14px;padding:10px 12px 10px 18px;z-index:40;white-space:nowrap}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bar) + 76px);background:var(--txt);color:#1b0c00;padding:10px 18px;border-radius:10px;z-index:50;max-width:90vw}
+@media(min-width:761px){
+ #nav,main{transition:width .2s,left .2s}
+ #nav{overflow:hidden}
+ #nav button{white-space:nowrap}
+ .mini #nav{width:84px}
+ .mini main{left:84px}
+ .mini #nav button{flex-direction:column;gap:4px;padding:10px 0}
+ .mini #nav button[data-v] span{display:none}
+ .mini .logo i{display:none}
+}
+@media(prefers-reduced-motion:reduce){#nav,main{transition:none!important}}
 @media(max-width:760px){
  #nav{top:auto;bottom:0;right:0;width:auto;height:calc(var(--nav) + env(safe-area-inset-bottom));padding:0 0 env(safe-area-inset-bottom);display:flex;border:0;border-top:1px solid var(--line);background:var(--card);z-index:21}
- .logo{display:none}
+ #nav .logo{display:none}
  #nav button{flex-direction:column;gap:2px;padding:7px 0;font-size:12px;border-radius:0}
  #nav button.on{background:none}
  #player{bottom:calc(var(--nav) + env(safe-area-inset-bottom));padding:0 8px}
@@ -124,7 +137,7 @@ dialog .it:hover{background:var(--card2)}
 </style>
 </head>
 <body>
-<nav id="nav" aria-label="Menu"><div class="logo"><img src="icon-192.png" alt="">LexMusique</div></nav>
+<nav id="nav" aria-label="Menu"><button class="logo" id="logo" data-a="panel"><img src="icon-192.png" alt=""><span>Lex<i>Musique</i></span></button></nav>
 <main id="main"></main>
 
 <section id="yt" aria-label="Vidéo YouTube" hidden><div id="ytp"></div></section>
@@ -166,7 +179,7 @@ dialog .it:hover{background:var(--card2)}
 
 <script>
 "use strict";
-const VERSION="1.2";
+const VERSION="1.3";
 const $=s=>document.querySelector(s), API="https://api.audius.co/v1", APP="app_name=LexMusique";
 const P={home:"M12 3 3 10.5V21h6v-6h6v6h6V10.5z",search:"M10 3a7 7 0 1 0 4.2 12.6l5.1 5.1 1.4-1.4-5.1-5.1A7 7 0 0 0 10 3m0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10",lib:"M4 5h11v2H4zm0 5h11v2H4zm0 5h7v2H4zm14-9h4v2h-2v9a3 3 0 1 1-2-2.8z",gear:"M4 7h9.2a3 3 0 0 0 5.6 0H20V5h-1.200a3 3 0 0 0-5.600 0H4zm0 12h1.200a3 3 0 0 0 5.600 0H20v-2h-9.200a3 3 0 0 0-5.600 0H4zm0-6h16v-2H4z",play:"M7 4v16l13-8z",pause:"M6 4h4v16H6zm8 0h4v16h-4z",next:"M5 5v14l10-7zm11 0h3v14h-3z",prev:"M19 5v14L9 12zM5 5h3v14H5z",down:"m5 8 7 7 7-7 1.500 1.500L12 18 3.500 9.500z",queue:"M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm13-3 6 4-6 4z",shuffle:"M16 4h5v5l-2-2-4.500 4.500-1.500-1.500L17.500 5.500zM3 6h3.500l12 12 2.500-2v5h-5l2-1.500L5.500 8H3zm0 10h2.500l4-4L11 13.500 6.500 18H3z",repeat:"M7 6h10V3l5 4-5 4V8H8v4H6V7zm10 12H7v3l-5-4 5-4v3h9v-4h2v5z",heart:"M12 21 4 13a5.200 5.200 0 0 1 8-6.600A5.200 5.200 0 0 1 20 13z",heart0:"M12 21 4 13a5.200 5.200 0 0 1 8-6.600A5.200 5.200 0 0 1 20 13zm0-2.800 6.600-6.600a3.200 3.200 0 0 0-5.100-3.800L12 9.500l-1.500-1.700a3.200 3.200 0 0 0-5.100 3.800z",more:"M12 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4m0 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4"};
 const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -265,8 +278,10 @@ async function find(){
   else r.innerHTML=l.length?rows(l):`<p class="dim">Aucun résultat pour « ${esc(s)} ».</p>`;mark()
  }catch(e){if(ok())r.innerHTML=`<p class="dim">${esc(e instanceof TypeError?"Pas de connexion. Réessaie plus tard.":e.message)}</p>`}
 }
-$("#nav").insertAdjacentHTML("beforeend",NAV.map(n=>`<button data-v="${n[0]}">${ico(n[2])}<span>${n[1]}</span></button>`).join(""));
+$("#nav").insertAdjacentHTML("beforeend",NAV.map(n=>`<button data-v="${n[0]}" title="${n[1]}" aria-label="${n[1]}">${ico(n[2])}<span>${n[1]}</span></button>`).join(""));
 
+function panel(){const o=!load("mini",false),l=$("#logo");document.body.classList.toggle("mini",!o);l.setAttribute("aria-expanded",o);l.setAttribute("aria-label",o?"LexMusique, fermer le panneau":"Lex, ouvrir le panneau");l.title=o?"Fermer le panneau":"Ouvrir le panneau"}
+panel();
 /* ---------- lecture ---------- */
 const au=$("#au");let yt=null,ytOk=null,ytReady=false,url=null,want=false,tok=0;
 function ytInit(){return ytOk||(ytOk=new Promise((ok,no)=>{
@@ -359,6 +374,7 @@ const A={
  toggle,next:()=>step(1),prev:()=>step(-1),close:()=>history.state?.full?history.back():hideFull(),
  likeNow:()=>like(cur()),shuffle:()=>{shuffle=!shuffle;if(shuffle&&queue.length)queue=[...queue.slice(0,pos+1),...mixUp(queue.slice(pos+1))];pp();upNext();toast(shuffle?"Aléatoire activé":"Aléatoire désactivé")},
  repeat:()=>{repeat=(repeat+1)%3;pp();toast(["Répétition désactivée","Répète la file","Répète la chanson"][repeat])},
+ panel:()=>{save("mini",!load("mini",false));panel()},
  jump:b=>{pos=+b.dataset.n;bad=0;start()},clip,song:()=>{const o=cur()?.orig;if(o){queue[pos]=o;start()}},
  auto:b=>{autoOpen=!autoOpen;save("auto",autoOpen);b.textContent=autoOpen?"Activé":"Désactivé";b.setAttribute("aria-pressed",autoOpen)},
  genre:b=>{genre=b.dataset.g;render()},src:b=>{q=$("#sq").value.trim();src=b.dataset.s;save("src",src);render()},again:render,
